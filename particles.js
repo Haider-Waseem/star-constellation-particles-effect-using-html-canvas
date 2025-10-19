@@ -4,13 +4,13 @@ const ctx = canvas.getContext("2d");
 canvas.width = window.innerWidth;
 canvas.height = window.innerHeight;
 
-ctx.fillStyle = "rgba(74, 59, 134, 1)";
+ctx.fillStyle = "rgba(40, 39, 46, 1)";
 ctx.strokeStyle = "black";
 
 class Particle {
   constructor(effect) {
     this.effect = effect;
-    this.radius = Math.random() * 10 + 5;
+    this.radius = Math.random() * 12 + 3;
     this.x =
       Math.random() * (this.effect.width - 2 * this.radius) + this.radius;
     this.y =
@@ -68,7 +68,7 @@ class Effect {
       }
     }
 
-    //Then  draws the circles
+    //Then  draws the circles using this forEach loop structure
     this.particles.forEach((particle) => {
       particle.draw(context);
       particle.update();
@@ -80,8 +80,8 @@ let effect = new Effect(canvas); // This is the first main thing executed. It ma
 window.addEventListener("resize",()=>{
 canvas.width = innerWidth;
 canvas.height = innerHeight;
-
-ctx.fillStyle = "rgba(74, 59, 134, 1)";
+//Modifying the canvas width or height completely resets the canvas including its fillStyles and colors
+ctx.fillStyle = "rgba(40, 39, 46, 1)";
 ctx.strokeStyle = "black";
   effect = new Effect(canvas);
 })
