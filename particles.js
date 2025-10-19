@@ -4,8 +4,9 @@ const ctx = canvas.getContext("2d");
 canvas.width = window.innerWidth;
 canvas.height = window.innerHeight;
 
-ctx.fillStyle = "navy";
-ctx.strokeStyle="black"
+ctx.fillStyle = "rgba(74, 59, 134, 1)";
+ctx.strokeStyle = "black";
+
 class Particle {
   constructor(effect) {
     this.effect = effect;
@@ -51,39 +52,41 @@ class Effect {
     }
   }
   handleParticles(context) {
-              this.connectParticles(context);
+    //Draws lines first 
+    const maxDistance = 150;
+    for (let i = 0; i < this.numberOfParticles; i++) {
+      for (let j = i; j < this.numberOfParticles; j++) {
+        const dx = this.particles[i].x - this.particles[j].x;
+        const dy = this.particles[i].y - this.particles[j].y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < maxDistance) {
+          context.beginPath();
+          context.moveTo(this.particles[i].x, this.particles[i].y);
+          context.lineTo(this.particles[j].x, this.particles[j].y);
+          context.stroke();
+        }
+      }
+    }
 
+    //Then  draws the circles
     this.particles.forEach((particle) => {
       particle.draw(context);
       particle.update();
     });
-
   }
-  connectParticles(context) {
-    const maxDistance = 150;
-    for (let i = 0; i < this.numberOfParticles; i++) {
-        for (let j = i; j < this.numberOfParticles; j++) {
-            const dx=this.particles[i].x-this.particles[j].x;
-            const dy=this.particles[i].y-this.particles[j].y;
-            const dist=Math.hypot(dx,dy)
-            if(dist<maxDistance)
-            {
-                context.beginPath();
-                context.moveTo(this.particles[i].x,this.particles[i].y)
-                context.lineTo(this.particles[j].x,this.particles[j].y)
-                context.stroke()
-            }
+}; //end of Effect class
 
-        }
-    }
-  }
-};
-const effect = new Effect(canvas);
-// console.log(effect);
+let effect = new Effect(canvas); // This is the first main thing executed. It makes an array and fills it with all the circles. Like init function
+window.addEventListener("resize",()=>{
+canvas.width = innerWidth;
+canvas.height = innerHeight;
 
+ctx.fillStyle = "rgba(74, 59, 134, 1)";
+ctx.strokeStyle = "black";
+  effect = new Effect(canvas);
+})
 function animate() {
   ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-
   effect.handleParticles(ctx);
   requestAnimationFrame(animate);
 }
