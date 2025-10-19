@@ -1,0 +1,91 @@
+const canvas = document.getElementById("canvas1");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+ctx.fillStyle = "navy";
+ctx.strokeStyle="black"
+class Particle {
+  constructor(effect) {
+    this.effect = effect;
+    this.radius = Math.random() * 10 + 5;
+    this.x =
+      Math.random() * (this.effect.width - 2 * this.radius) + this.radius;
+    this.y =
+      Math.random() * (this.effect.height - 2 * this.radius) + this.radius;
+    this.vx = Math.random() * 2 - 0.8;
+    this.vy = Math.random() * 2 - 0.8;
+  }
+  draw(context) {
+    context.beginPath();
+    context.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+    context.fill();
+  }
+  update() {
+    this.x += this.vx;
+    this.y += this.vy;
+    if (this.x + this.radius > innerWidth || this.x - this.radius < 0) {
+      this.vx = -this.vx;
+    }
+    if (this.y + this.radius > innerHeight || this.y - this.radius < 0) {
+      this.vy = -this.vy;
+    }
+  }
+}
+
+class Effect {
+  constructor(
+    canvas //  Gets the above canvas element 4
+  ) {
+    this.canvas = canvas; // Uses that canvas parameter to initialize its canvas element
+    this.width = this.canvas.width;
+    this.height = this.canvas.height;
+    this.particles = [];
+    this.numberOfParticles = 50;
+    this.createParticles();
+  }
+  createParticles() {
+    for (let i = 0; i < this.numberOfParticles; i++) {
+      this.particles.push(new Particle(this));
+    }
+  }
+  handleParticles(context) {
+              this.connectParticles(context);
+
+    this.particles.forEach((particle) => {
+      particle.draw(context);
+      particle.update();
+    });
+
+  }
+  connectParticles(context) {
+    const maxDistance = 150;
+    for (let i = 0; i < this.numberOfParticles; i++) {
+        for (let j = i; j < this.numberOfParticles; j++) {
+            const dx=this.particles[i].x-this.particles[j].x;
+            const dy=this.particles[i].y-this.particles[j].y;
+            const dist=Math.hypot(dx,dy)
+            if(dist<maxDistance)
+            {
+                context.beginPath();
+                context.moveTo(this.particles[i].x,this.particles[i].y)
+                context.lineTo(this.particles[j].x,this.particles[j].y)
+                context.stroke()
+            }
+
+        }
+    }
+  }
+};
+const effect = new Effect(canvas);
+// console.log(effect);
+
+function animate() {
+  ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+  effect.handleParticles(ctx);
+  requestAnimationFrame(animate);
+}
+
+animate();
